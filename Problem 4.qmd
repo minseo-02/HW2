@@ -1,0 +1,93 @@
+---
+title: "Problem 4"
+editor: visual
+
+execute:
+  echo: true
+  warning: false
+  message: false
+
+format:
+  html:
+    code-fold: true
+---
+
+# 4-(a)
+
+```{r}
+set.seed(1)
+
+data(iris)
+
+train_idx <- sample(1:nrow(iris), size = 0.7 * nrow(iris))
+
+train <- iris[train_idx, ]
+test  <- iris[-train_idx, ]
+
+write.csv(train, "train.csv", row.names = FALSE)
+write.csv(test, "test.csv", row.names = FALSE)
+```
+
+# 4-(b)
+
+```{python}
+import pandas as pd
+from sklearn.ensemble import RandomForestClassifier
+
+train = pd.read_csv("train.csv")
+test = pd.read_csv("test.csv")
+
+X_train = train.drop("Species", axis=1)
+y_train = train["Species"]
+
+X_test = test.drop("Species", axis=1)
+y_test = test["Species"]
+
+rf = RandomForestClassifier(n_estimators=200, random_state=123)
+rf.fit(X_train, y_train)
+
+pred = rf.predict(X_test)
+
+result = pd.DataFrame({"actual": y_test, "pred": pred})
+result
+```
+
+# 4-(c)
+
+```{r}
+library(dplyr)
+library(ggplot2)
+```
+
+```{r}
+result <- reticulate::py$`result`
+result
+```
+
+```{r}
+conf <- table(result$actual, result$pred)
+conf
+```
+
+```{r}
+conf_df <- as.data.frame(conf)
+colnames(conf_df) <- c("Actual", "Predicted", "Freq")
+
+ggplot(conf_df, aes(x = Actual, y = Predicted, size = Freq)) +
+geom_point(color = "steelblue") +
+scale_size(range = c(3, 20)) +
+ggtitle("Confusion Matrix Visualization (Point Size = Frequency)") +
+theme_minimal()
+```
+
+```{r}
+accuracy <- mean(result$actual == result$pred)
+accuracy
+```
+
+# 4-(d)
+
+```{python}
+import sys
+sys.version
+```
